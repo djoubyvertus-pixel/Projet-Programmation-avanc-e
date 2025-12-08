@@ -9,6 +9,7 @@ class OffredeStageForm(forms.ModelForm):
             'organisme',
             'contact_nom',
             'contact_prenom',
+            'contact_email',
             'titre',
             'detail',
         ]

@@ -10,6 +10,7 @@ class OffredeStage(models.Model):
     organisme = models.CharField(max_length=100)
     contact_nom = models.CharField(max_length=100)
     contact_prenom = models.CharField(max_length=100)
+    contact_email = models.EmailField(null=True, blank=True)
 
     # le contenu de stage
     titre = models.CharField(max_length=255)
@@ -22,6 +23,7 @@ class OffredeStage(models.Model):
         ('ATTENTE', 'En attente de validation'),
         ('VALIDEE', 'Validée'),
         ('REFUSEE', 'Refusée'),
+        ('CLOTUREE', 'Clôturée'),
     ]
     etat = models.CharField(max_length=10, choices=ETAT_CHOICES, default='ATTENTE')
 

@@ -17,6 +17,12 @@
     </p>
 
     <p class="mb-1">
+        <strong>Email du contact :</strong>
+        {{ offre.contact_email|default:"(None)" }}
+    </p>
+
+
+    <p class="mb-1">
         <strong>Date de dépôt :</strong> {{ offre.date_depot|date:"d/m/Y H:i" }}
     </p>
     <p class="mb-1">

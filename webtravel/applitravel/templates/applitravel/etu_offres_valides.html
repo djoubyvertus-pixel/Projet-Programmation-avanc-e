@@ -1,0 +1,48 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Offres de stage disponibles{% endblock %}
+
+{% block main %}
+<h1>Offres de stage disponibles</h1>
+
+<form method="get" class="row g-2 my-3">
+  <div class="col-auto">
+    <input type="text" name="q" class="form-control"
+           placeholder="Rechercher par titre ou organisme"
+           value="{{ q }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+  </div>
+</form>
+
+{% if offres %}
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Organisme</th>
+      <th>Titre</th>
+      <th>Date de validation</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for o in offres %}
+    <tr>
+      <td>{{ o.organisme }}</td>
+      <td>{{ o.titre }}</td>
+      <td>{{ o.date_depot|date:"d/m/Y H:i" }}</td>
+      <td>
+        <a href="{% url 'etu_offre_detail' o.id %}" class="btn btn-sm btn-primary">
+          Détail
+        </a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p>Aucune offre disponible.</p>
+{% endif %}
+
+{% endblock %}

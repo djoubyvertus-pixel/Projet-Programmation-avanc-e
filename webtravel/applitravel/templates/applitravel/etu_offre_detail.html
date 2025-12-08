@@ -1,0 +1,59 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Détail de l'offre{% endblock %}
+
+{% block main %}
+<h1>Détail de l'offre</h1>
+
+{% if message %}
+  <div class="alert alert-{% if msg_type == 'success' %}success{% else %}danger{% endif %}">
+    {{ message }}
+  </div>
+{% endif %}
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h4 class="card-title">{{ offre.titre }}</h4>
+    <h6 class="card-subtitle mb-2 text-muted">{{ offre.organisme }}</h6>
+
+    <p class="card-text">
+      {{ offre.detail|linebreaksbr }}
+    </p>
+
+    <p class="mb-1">
+      <strong>Date de dépôt :</strong> {{ offre.date_depot|date:"d/m/Y H:i" }}
+    </p>
+    <p class="mb-1">
+      <strong>État actuel :</strong> {{ offre.get_etat_display }}
+    </p>
+    <p class="mb-1">
+      <strong>Nombre de candidatures :</strong> {{ nb_candidats }} / 5
+    </p>
+  </div>
+</div>
+
+{% if offre.etat != 'VALIDEE' %}
+  <div class="alert alert-warning">
+    Cette offre n'est plus disponible pour de nouvelles candidatures.
+  </div>
+{% else %}
+  {% if deja_candidature %}
+    <div class="alert alert-info">
+      Vous avez déjà candidaté à cette offre.
+    </div>
+  {% elif nb_candidats >= 5 %}
+    <div class="alert alert-warning">
+      Le nombre maximal de candidatures (5).
+    </div>
+  {% else %}
+    <form method="post" action="{% url 'etu_candidater' offre.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success">
+        Candidater à cette offre
+      </button>
+    </form>
+  {% endif %}
+{% endif %}
+
+<a href="{% url 'etu_offres_valides' %}" class="btn btn-secondary mt-3">Retour à la liste</a>
+{% endblock %}

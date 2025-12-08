@@ -1,11 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Q, Count
 
-from .models import OffredeStage
+from .models import OffredeStage, Candidature
 from .forms import OffredeStageForm  
+from django.contrib import messages
+from django.utils import timezone
 
+import json
+from datetime import timedelta
 
 # Create your views here.
 
@@ -73,3 +77,212 @@ def resp_offre_detail(request, pk):
         return redirect('resp_offres_attente')
 
     return render(request, 'applitravel/resp_offre_detail.html', {'offre': offre})
+
+@login_required
+def etu_offres_valides(request):
+    """Liste des offres validées, encore ouvertes (VALIDEE)."""
+    if not user_has_role(request.user, 'ETU'):
+        raise PermissionDenied
+
+    q = request.GET.get('q', '').strip()
+
+    offres = OffredeStage.objects.filter(etat='VALIDEE')
+
+    if q:
+        offres = offres.filter(
+            Q(titre__icontains=q) |
+            Q(organisme__icontains=q)
+        )
+
+    context = {
+        'offres': offres,
+        'q': q,
+    }
+    return render(request, 'applitravel/etu_offres_valides.html', context)
+
+
+@login_required
+def etu_offre_detail(request, pk):
+    """Détail d'une offre validée pour un étudiant."""
+    if not user_has_role(request.user, 'ETU'):
+        raise PermissionDenied
+
+    offre = get_object_or_404(OffredeStage, pk=pk)
+
+    # deja candidater?
+    deja_candidature = Candidature.objects.filter(
+        offre=offre,
+        etudiant=request.user
+    ).exists()
+
+    # nb candidats
+    nb_candidats = Candidature.objects.filter(offre=offre).count()
+
+    message = request.GET.get('msg', '')
+    msg_type = request.GET.get('type', '')  # success / error
+
+    context = {
+        'offre': offre,
+        'deja_candidature': deja_candidature,
+        'nb_candidats': nb_candidats,
+        'message': message,
+        'msg_type': msg_type,
+    }
+    return render(request, 'applitravel/etu_offre_detail.html', context)
+
+
+@login_required
+def etu_candidater(request, pk):
+    """Un étudiant postule à une offre."""
+    if not user_has_role(request.user, 'ETU'):
+        raise PermissionDenied
+
+    offre = get_object_or_404(OffredeStage, pk=pk)
+
+    # Seules les post d'offres à validee sont autorisées
+    if offre.etat != 'VALIDEE':
+        return redirect('etu_offre_detail', pk=offre.pk)
+
+    if Candidature.objects.filter(offre=offre, etudiant=request.user).exists():
+        return redirect(f"/etu/offres/{offre.pk}/?msg=Vous avez déjà candidaté à cette offre.&type=error")
+
+    nb_candidats = Candidature.objects.filter(offre=offre).count()
+
+    # Atteindre le plafond de 5 personnes?
+    if nb_candidats >= 5:
+        # par default clôturée
+        if offre.etat != 'CLOTUREE':
+            offre.etat = 'CLOTUREE'
+            offre.save()
+        return redirect(f"/etu/offres/{offre.pk}/?msg=Le nombre maximal de candidatures (5) est atteint pour cette offre.&type=error")
+
+    # creer candidature
+    Candidature.objects.create(
+        offre=offre,
+        etudiant=request.user,
+    )
+
+    # Nombre de personnes après la création + 1
+    nb_candidats += 1
+    if nb_candidats >= 5:
+        offre.etat = 'CLOTUREE'
+        offre.save()
+
+    return redirect(f"/etu/offres/{offre.pk}/?msg=Votre candidature a été enregistrée.&type=success")
+
+
+@login_required
+def etu_mes_candidatures(request):
+    """Liste des candidatures de l'étudiant connecté."""
+    if not user_has_role(request.user, 'ETU'):
+        raise PermissionDenied
+
+    candidatures = Candidature.objects.filter(
+        etudiant=request.user
+    ).select_related('offre').order_by('-date_candidature')
+
+    return render(request, 'applitravel/etu_mes_candidatures.html', {
+        'candidatures': candidatures
+    })
+
+@login_required
+def admin_offres_list(request):
+    """Liste de toutes les offres (pour ADMIN), avec recherche / filtre."""
+    if not user_has_role(request.user, 'ADMIN'):
+        raise PermissionDenied
+
+    q = request.GET.get('q', '').strip()
+    etat = request.GET.get('etat', '').strip()
+
+    offres = OffredeStage.objects.all().select_related('valide_par').order_by('-date_depot')
+
+    if q:
+        offres = offres.filter(
+            Q(titre__icontains=q) |
+            Q(organisme__icontains=q)
+        )
+
+    if etat:
+        offres = offres.filter(etat=etat)
+
+    context = {
+        'offres': offres,
+        'q': q,
+        'etat': etat,
+        'etat_choices': OffredeStage.ETAT_CHOICES,
+    }
+    return render(request, 'applitravel/admin_offres_list.html', context)
+
+
+@login_required
+def admin_offre_detail(request, pk):
+    """Détail d'une offre + possibilité de changer son état (ADMIN)."""
+    if not user_has_role(request.user, 'ADMIN'):
+        raise PermissionDenied
+
+    offre = get_object_or_404(OffredeStage, pk=pk)
+
+    if request.method == 'POST':
+        nouvel_etat = request.POST.get('etat')
+        codes_valides = [code for code, _ in OffredeStage.ETAT_CHOICES]
+
+        if nouvel_etat in codes_valides:
+            offre.etat = nouvel_etat
+            offre.valide_par = request.user
+            offre.save()
+
+        return redirect('admin_offres_list')
+
+    return render(request, 'applitravel/admin_offre_detail.html', {
+        'offre': offre,
+        'etat_choices': OffredeStage.ETAT_CHOICES,
+    })
+
+
+@login_required
+def admin_dashboard(request):
+    """Dashboard simple avec quelques statistiques, pour ADMIN."""
+    if not user_has_role(request.user, 'ADMIN'):
+        raise PermissionDenied
+
+    etat_qs = OffredeStage.objects.values('etat').annotate(total=Count('id'))
+
+    etat_label_map = dict(OffredeStage.ETAT_CHOICES)
+
+    etat_labels = []
+    etat_data = []
+    for row in etat_qs:
+        code = row['etat']
+        etat_labels.append(etat_label_map.get(code, code))
+        etat_data.append(row['total'])
+
+    now = timezone.now()
+    six_months_ago = now - timedelta(days=180)
+
+    from django.db.models.functions import TruncMonth
+
+    cand_qs = (
+        Candidature.objects
+        .filter(date_candidature__gte=six_months_ago)
+        .annotate(mois=TruncMonth('date_candidature'))
+        .values('mois')
+        .annotate(total=Count('id'))
+        .order_by('mois')
+    )
+
+    mois_labels = []
+    mois_data = []
+    for row in cand_qs:
+        mois = row['mois']
+        mois_labels.append(mois.strftime('%m/%Y'))
+        mois_data.append(row['total'])
+
+    context = {
+        'etat_labels_json': json.dumps(etat_labels),
+        'etat_data_json': json.dumps(etat_data),
+        'mois_labels_json': json.dumps(mois_labels),
+        'mois_data_json': json.dumps(mois_data),
+        'total_offres': OffredeStage.objects.count(),
+        'total_candidatures': Candidature.objects.count(),
+    }
+    return render(request, 'applitravel/admin_dashboard.html', context)

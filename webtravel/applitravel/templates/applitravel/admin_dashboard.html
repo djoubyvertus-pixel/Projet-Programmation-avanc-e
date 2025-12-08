@@ -1,0 +1,71 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Dashboard administrateur{% endblock %}
+
+{% block main %}
+<h1>Dashboard administrateur</h1>
+
+<div class="row my-3">
+  <div class="col-md-4">
+    <div class="card text-bg-primary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Offres au total</h5>
+        <p class="card-text display-6">{{ total_offres }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card text-bg-success mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Candidatures au total</h5>
+        <p class="card-text display-6">{{ total_candidatures }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row my-4">
+  <div class="col-md-6">
+    <h3>Offres par état</h3>
+    <canvas id="etatChart"></canvas>
+  </div>
+  <div class="col-md-6">
+    <h3>Candidatures sur 6 derniers mois</h3>
+    <canvas id="candChart"></canvas>
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const etatLabels = {{ etat_labels_json|safe }};
+  const etatData = {{ etat_data_json|safe }};
+
+  const etatCtx = document.getElementById('etatChart').getContext('2d');
+  new Chart(etatCtx, {
+    type: 'pie',
+    data: {
+      labels: etatLabels,
+      datasets: [{
+        data: etatData
+      }]
+    }
+  });
+
+  const moisLabels = {{ mois_labels_json|safe }};
+  const moisData = {{ mois_data_json|safe }};
+
+  const candCtx = document.getElementById('candChart').getContext('2d');
+  new Chart(candCtx, {
+    type: 'bar',
+    data: {
+      labels: moisLabels,
+      datasets: [{
+        data: moisData
+      }]
+    }
+  });
+</script>
+
+{% endblock %}

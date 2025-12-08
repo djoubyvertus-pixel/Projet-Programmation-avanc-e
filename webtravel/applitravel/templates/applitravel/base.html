@@ -42,9 +42,14 @@
 
                     <!-- Liens visibles pour les étudiants -->
                     {% if user.is_authenticated and user.profile.role == 'ETU' %}
-                        <li class="nav-item"><a class="nav-link" href="#">Offres validées</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#">Mes candidatures</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'etu_offres_valides' %}">Offres validées</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'etu_mes_candidatures' %}">Mes candidatures</a>
+                        </li>
                     {% endif %}
+
 
                     <!-- Responsable -->
                     {% if user.is_authenticated and user.profile.role == 'RESP' %}
@@ -58,8 +63,12 @@
 
                     <!-- Administrateur -->
                     {% if user.is_authenticated and user.profile.role == 'ADMIN' %}
-                        <li class="nav-item"><a class="nav-link" href="#">Administration offres</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#">Dashboard</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_offres_list' %}">Administration offres</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin_dashboard' %}">Dashboard</a>
+                    </li>
                     {% endif %}
                 </ul>
 

@@ -1,0 +1,57 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Détail de l'offre (admin){% endblock %}
+
+{% block main %}
+<h1>Détail de l'offre (administration)</h1>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h4 class="card-title">{{ offre.titre }}</h4>
+    <h6 class="card-subtitle mb-2 text-muted">{{ offre.organisme }}</h6>
+
+    <p class="card-text">
+      {{ offre.detail|linebreaksbr }}
+    </p>
+
+    <p class="mb-1">
+        <strong>Email du contact :</strong>
+        {{ offre.contact_email|default:"(None)" }}
+    </p>
+
+
+    <p class="mb-1">
+      <strong>Date de dépôt :</strong> {{ offre.date_depot|date:"d/m/Y H:i" }}
+    </p>
+    <p class="mb-1">
+      <strong>État actuel :</strong> {{ offre.get_etat_display }}
+    </p>
+    {% if offre.valide_par %}
+      <p class="mb-1">
+        <strong>Dernière décision par :</strong> {{ offre.valide_par.username }}
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+<form method="post" class="row g-3">
+  {% csrf_token %}
+  <div class="col-auto">
+    <label class="form-label"><strong>Changer l'état :</strong></label>
+    <select name="etat" class="form-select">
+      {% for code,label in etat_choices %}
+        <option value="{{ code }}" {% if offre.etat == code %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto align-self-end">
+    <button type="submit" class="btn btn-success">Enregistrer</button>
+  </div>
+  <div class="col-auto align-self-end">
+    <a href="{% url 'admin_offres_list' %}" class="btn btn-secondary">Retour à la liste</a>
+  </div>
+</form>
+
+{% endblock %}
