@@ -1,0 +1,11 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Offre enregistrée{% endblock %}
+
+{% block main %}
+<div class="alert alert-success">
+    Merci, votre offre de stage a bien été enregistrée et sera examinée par le responsable de stage.
+</div>
+
+<a href="{% url 'home' %}" class="btn btn-secondary">Retour à l'accueil</a>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Déconnexion{% endblock %}
+
+{% block main %}
+<div class="alert alert-info">
+    Vous êtes déconnecté.
+</div>
+<a href="{% url 'home' %}" class="btn btn-secondary">Retour à l'accueil</a>
+{% endblock %}

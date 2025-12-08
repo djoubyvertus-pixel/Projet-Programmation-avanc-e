@@ -19,5 +19,10 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # URLs de connexion / déconnexion / etc.
+    path('', include('applicompte.urls')),
+
+    # URLs métier (page d'accueil, offres, …)
     path('', include('applitravel.urls')),
 ]

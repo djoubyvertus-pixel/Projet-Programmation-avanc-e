@@ -1,0 +1,27 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    
+    <a class="navbar-brand" href="{% url 'home' %}">Plateforme de stages</a>
+
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+
+        <!-- Bouton dépôt d'offre -->
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'nouvelle_offre' %}">
+            Déposer une offre
+          </a>
+        </li>
+
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="btn btn-light btn-sm" href="{% url 'login' %}">
+            Connexion
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
