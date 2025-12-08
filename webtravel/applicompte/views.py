@@ -1,6 +1,8 @@
 # webtravel/applicompte/views.py
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+
 
 def connexion(request):
     if request.method == 'POST':
@@ -18,7 +20,9 @@ def connexion(request):
     else:
         return render(request, 'applicompte/login.html')
 
-
+@login_required
 def deconnexion(request):
     logout(request)
     return render(request, 'applicompte/logout.html')
+
+

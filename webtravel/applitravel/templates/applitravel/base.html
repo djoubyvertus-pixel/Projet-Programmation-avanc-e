@@ -48,9 +48,13 @@
 
                     <!-- Responsable -->
                     {% if user.is_authenticated and user.profile.role == 'RESP' %}
-                        <li class="nav-item"><a class="nav-link" href="#">Offres en attente</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#">Recherche</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'resp_offres_attente' %}">
+                                Offres en attente
+                            </a>
+                        </li>
                     {% endif %}
+
 
                     <!-- Administrateur -->
                     {% if user.is_authenticated and user.profile.role == 'ADMIN' %}

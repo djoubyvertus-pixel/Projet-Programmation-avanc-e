@@ -1,0 +1,45 @@
+{% extends 'applitravel/base.html' %}
+
+{% block title %}Détail de l'offre{% endblock %}
+
+{% block main %}
+<h1>Détail de l'offre</h1>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h4 class="card-title">{{ offre.titre }}</h4>
+    <h6 class="card-subtitle mb-2 text-muted">
+        {{ offre.organisme }}
+    </h6>
+
+    <p class="card-text">
+        {{ offre.detail|linebreaksbr }}
+    </p>
+
+    <p class="mb-1">
+        <strong>Date de dépôt :</strong> {{ offre.date_depot|date:"d/m/Y H:i" }}
+    </p>
+    <p class="mb-1">
+        <strong>État actuel :</strong> {{ offre.get_etat_display }}
+    </p>
+    {% if offre.valide_par %}
+        <p class="mb-1">
+            <strong>Dernière décision par :</strong> {{ offre.valide_par.username }}
+        </p>
+    {% endif %}
+  </div>
+</div>
+
+<form method="post" class="d-flex gap-2">
+    {% csrf_token %}
+    <button type="submit" name="action" value="valider" class="btn btn-success">
+        Valider cette offre
+    </button>
+    <button type="submit" name="action" value="refuser" class="btn btn-danger">
+        Refuser cette offre
+    </button>
+    <a href="{% url 'resp_offres_attente' %}" class="btn btn-secondary">
+        Retour à la liste
+    </a>
+</form>
+{% endblock %}
