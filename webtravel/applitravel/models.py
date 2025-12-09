@@ -64,7 +64,8 @@ class Candidature(models.Model):
     )
     etudiant = models.ForeignKey(
         User,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        related_name='candidatures_etudiant'
     )
     date_candidature = models.DateTimeField(auto_now_add=True)
 

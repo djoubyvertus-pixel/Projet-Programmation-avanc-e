@@ -7,6 +7,7 @@ from .models import OffredeStage, Candidature
 from .forms import OffredeStageForm  
 from django.contrib import messages
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 import json
 from datetime import timedelta
@@ -16,7 +17,10 @@ from datetime import timedelta
 def home(request):
     return render(request, 'applitravel/home.html')
 
-def nouvelle_offre(request):     #Formulaire public pour qu'une entreprise dépose une offre de stage.
+def nouvelle_offre(request):    #Formulaire public pour qu'une entreprise dépose une offre de stage.
+    if request.user.is_authenticated:
+        return redirect('home')
+
     if request.method == 'POST':
         form = OffredeStageForm(request.POST)
         if form.is_valid():
@@ -241,41 +245,39 @@ def admin_offre_detail(request, pk):
 
 @login_required
 def admin_dashboard(request):
-    """Dashboard simple avec quelques statistiques, pour ADMIN."""
     if not user_has_role(request.user, 'ADMIN'):
         raise PermissionDenied
 
+    # 1. Stats des offres (inchangé)
     etat_qs = OffredeStage.objects.values('etat').annotate(total=Count('id'))
-
     etat_label_map = dict(OffredeStage.ETAT_CHOICES)
+    etat_labels = [etat_label_map.get(row['etat'], row['etat']) for row in etat_qs]
+    etat_data = [row['total'] for row in etat_qs]
 
-    etat_labels = []
-    etat_data = []
-    for row in etat_qs:
-        code = row['etat']
-        etat_labels.append(etat_label_map.get(code, code))
-        etat_data.append(row['total'])
-
+    # 2. Stats temporelles : Correction pour 12 MOIS (365 jours)
     now = timezone.now()
-    six_months_ago = now - timedelta(days=180)
+    one_year_ago = now - timedelta(days=365) # <--- Correction ici (était 180)
 
     from django.db.models.functions import TruncMonth
-
     cand_qs = (
         Candidature.objects
-        .filter(date_candidature__gte=six_months_ago)
+        .filter(date_candidature__gte=one_year_ago)
         .annotate(mois=TruncMonth('date_candidature'))
         .values('mois')
         .annotate(total=Count('id'))
         .order_by('mois')
     )
+    
+    mois_labels = [row['mois'].strftime('%m/%Y') for row in cand_qs]
+    mois_data = [row['total'] for row in cand_qs]
 
-    mois_labels = []
-    mois_data = []
-    for row in cand_qs:
-        mois = row['mois']
-        mois_labels.append(mois.strftime('%m/%Y'))
-        mois_data.append(row['total'])
+    # 3. NOUVEAU : Top 5 des étudiants par nombre de candidatures (Demandé par le PDF)
+    top_etudiants = (
+        User.objects
+        .filter(profile__role='ETU')
+        .annotate(nb_candidatures=Count('candidatures_etudiant')) # Utilise le related_name défini dans le modèle
+        .order_by('-nb_candidatures')[:5]
+    )
 
     context = {
         'etat_labels_json': json.dumps(etat_labels),
@@ -284,5 +286,6 @@ def admin_dashboard(request):
         'mois_data_json': json.dumps(mois_data),
         'total_offres': OffredeStage.objects.count(),
         'total_candidatures': Candidature.objects.count(),
+        'top_etudiants': top_etudiants, # <--- On passe la nouvelle liste au template
     }
     return render(request, 'applitravel/admin_dashboard.html', context)

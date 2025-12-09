@@ -1,8 +1,84 @@
 {% extends 'applitravel/base.html' %}
+{% load static %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Accueil - WebTravel{% endblock %}
 
 {% block main %}
-<h1 class="mb-3">Bienvenue sur la plateforme de stages</h1>
-<p>Ceci est la page d'accueil.</p>
+<div class="p-5 mb-4 bg-light rounded-3 text-center shadow-sm" 
+     style="background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); color: white;">
+    
+    <div class="container-fluid py-4">
+        
+        <h1 class="display-4 fw-bold text-dark">Bienvenue sur WebTravel ✈️</h1>
+        <div class="col-md-8 fs-4 mx-auto mt-3 text-dark">
+        
+
+
+        <p class="col-md-8 fs-4 mx-auto mt-3">
+            {% if not user.is_authenticated %}
+                La plateforme de liaison entre Entreprises et Étudiants.
+            {% elif user.profile.role == 'ADMIN' %}
+                <span class="badge bg-warning text-dark">Mode Administrateur</span><br>
+                Gérez la plateforme, les utilisateurs et les offres.
+            {% elif user.profile.role == 'RESP' %}
+                <span class="badge bg-info text-dark">Espace Responsable</span><br>
+                Validez les offres de stage avant leur diffusion.
+            {% elif user.profile.role == 'ETU' %}
+                <span class="badge bg-success">Espace Étudiant</span><br>
+                Trouvez votre stage de rêve parmi nos offres validées.
+            {% endif %}
+        </p>
+
+        <div class="mt-5 d-flex justify-content-center gap-3">
+
+            {% if not user.is_authenticated %}
+                <a class="btn btn-light btn-lg px-4" href="{% url 'login' %}">
+                    🔐 Se connecter
+                </a>
+                <a class="btn btn-outline-light btn-lg px-4" href="{% url 'nouvelle_offre' %}">
+                    🏢 Entreprise : Déposer une offre
+                </a>
+
+            {% elif user.profile.role == 'ADMIN' %}
+                <a class="btn btn-light btn-lg px-4" href="{% url 'admin_dashboard' %}">
+                    📊 Voir le Dashboard
+                </a>
+                <a class="btn btn-outline-light btn-lg px-4" href="{% url 'admin_offres_list' %}">
+                    ⚙️ Gérer les offres
+                </a>
+
+            {% elif user.profile.role == 'RESP' %}
+                <a class="btn btn-light btn-lg px-4" href="{% url 'resp_offres_attente' %}">
+                    ✅ Valider les offres en attente
+                </a>
+
+            {% elif user.profile.role == 'ETU' %}
+                <a class="btn btn-light btn-lg px-4" href="{% url 'etu_offres_valides' %}">
+                    🔍 Consulter les offres
+                </a>
+                <a class="btn btn-outline-light btn-lg px-4" href="{% url 'etu_mes_candidatures' %}">
+                    📂 Mes candidatures
+                </a>
+
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row align-items-md-stretch">
+    {% if not user.is_authenticated %}
+    <div class="col-md-6">
+        <div class="h-100 p-5 bg-dark border rounded-3 shadow-sm">
+            <h3 class="text-primary">Pour les Étudiants</h3>
+            <p>Connectez-vous pour accéder aux offres exclusives validées par vos enseignants.</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="h-100 p-5 bg-dark border rounded-3 shadow-sm">
+            <h3 class="text-primary">Pour les Entreprises</h3>
+            <p>Aucun compte nécessaire. Déposez votre offre en 2 minutes et recevez les CV directement.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

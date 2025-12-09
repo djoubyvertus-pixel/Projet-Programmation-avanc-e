@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+
+:root {
+    --primary-color: #2c3e50; /* Bleu nuit élégant */
+    --secondary-color: #e67e22; /* Orange pour les actions (boutons) */
+    --bg-color: #f4f7f6; /* Gris très clair pour le fond, moins agressif que le blanc */
+    --text-color: #333;
+}
+
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+
+.navbar {
+    background-color: var(--primary-color) !important; /* Force notre couleur */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+h1, h2, h3 {
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+/* Les styles de cartes  */
+
+.card {
+    border: none; /* Enlève la bordure grise moche */
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05); /* Ombre douce */
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px); /* Petit effet de levier au survol */
+}
+
+.card-header {
+    background-color: white;
+    border-bottom: 1px solid #eee;
+    font-weight: bold;
+    color: var(--primary-color);
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* Styles pour les tableaux */
+
+.table {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden; /* Pour que les coins ronds marchent */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.table thead {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.table tbody tr:hover {
+    background-color: #f1f2f6; /* Gris très clair au survol */
+}
+
+/*LES BOUTONS TOUS MAIS TOUS */
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    padding: 10px 20px;
+    border-radius: 8px;
+}
+
+.btn-primary:hover {
+    background-color: #34495e; /* Un peu plus clair */
+    border-color: #34495e;
+}
+
+/* Bouton d'action (ex: Créer, Valider) */
+.btn-success {
+    background-color: #27ae60;
+    border: none;
+}
+
+/* Bouton "Détail" */
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: white;
+}

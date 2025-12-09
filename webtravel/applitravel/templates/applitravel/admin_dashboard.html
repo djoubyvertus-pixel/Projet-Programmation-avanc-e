@@ -31,28 +31,68 @@
     <canvas id="etatChart"></canvas>
   </div>
   <div class="col-md-6">
-    <h3>Candidatures sur 6 derniers mois</h3>
+    <h3>Candidatures sur 12 derniers mois</h3>
     <canvas id="candChart"></canvas>
   </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0 fw-bold">Top Étudiants (Candidatures soumises)</h5>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Étudiant</th>
+                    <th class="text-center">Candidatures</th>
+                    <th class="text-end pe-4">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for etu in top_etudiants %}
+                <tr>
+                    <td class="ps-4 fw-bold">{{ etu.username }}</td>
+                    <td class="text-center">
+                        <span class="badge bg-primary rounded-pill">{{ etu.nb_candidatures }}</span>
+                    </td>
+                    <td class="text-end pe-4 text-muted">Actif</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center py-3">Aucune donnée</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+  // --- Graphique des États (Pie) ---
   const etatLabels = {{ etat_labels_json|safe }};
   const etatData = {{ etat_data_json|safe }};
 
   const etatCtx = document.getElementById('etatChart').getContext('2d');
   new Chart(etatCtx, {
-    type: 'pie',
+    type: 'pie', // ou 'doughnut' pour faire un anneau
     data: {
       labels: etatLabels,
       datasets: [{
-        data: etatData
+        data: etatData,
+        // Ajout des couleurs pour différencier les parts
+        backgroundColor: [
+            '#ffc107', // Jaune (Attente)
+            '#198754', // Vert (Validée)
+            '#dc3545', // Rouge (Refusée)
+            '#6c757d'  // Gris (Clôturée)
+        ],
+        borderWidth: 1
       }]
     }
   });
 
+  // --- Graphique des Candidatures (Bar) ---
   const moisLabels = {{ mois_labels_json|safe }};
   const moisData = {{ mois_data_json|safe }};
 
@@ -62,8 +102,21 @@
     data: {
       labels: moisLabels,
       datasets: [{
-        data: moisData
+        label: 'Nombre de candidatures', // Légende manquante ajoutée
+        data: moisData,
+        backgroundColor: '#0d6efd', // Bleu Bootstrap
+        borderRadius: 4 // Bords légèrement arrondis
       }]
+    },
+    options: {
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0 // Évite les "0.5 candidature"
+                }
+            }
+        }
     }
   });
 </script>
